@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bilishelf.viewer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.bilishelf.viewer'
+        minSdk 26
+        targetSdk 34
+        versionCode 8
+        versionName '1.5.1'
+    }
+
+    buildTypes {
+        debug {
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // QR 码生成（Apache-2.0，免费，无 API key）
+    implementation 'com.google.zxing:core:3.5.3'
+}

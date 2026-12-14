@@ -1,0 +1,21 @@
+# Private/local data — never commit
+data/
+backup/
+reference/
+
+# Local environment
+android/local.properties
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+*.iml
+
+# Gradle
+.gradle/
+**/build/
+
+# Generated test artifacts
+tests/screenshots/
+tests/viewer-selftest.last-run.json
