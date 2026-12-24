@@ -5,6 +5,7 @@ reference/
 
 # Local environment
 android/local.properties
+android/keystore/
 *.log
 Thumbs.db
 Desktop.ini

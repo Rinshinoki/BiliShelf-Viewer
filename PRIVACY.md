@@ -31,3 +31,5 @@ Those requests go directly from your device to Bilibili and are subject to Bilib
 ## Contact
 
 Privacy questions can be raised via the repository's GitHub Issues. This is a personal project maintained on a best-effort basis.
+
+This app is provided "AS IS" without warranty of any kind (see LICENSE).

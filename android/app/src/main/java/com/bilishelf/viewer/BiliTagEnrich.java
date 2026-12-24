@@ -21,6 +21,7 @@ import java.util.Set;
  * （常量 603-614、fetchArchiveTagNames 4730、候选 6203、调度/跑批 6332-6605）
  * 与 shared/favorites-sync-throttle.js 的 resolveFavoritesFailurePolicy /
  * resolveSuccessfulRetryAttempt。
+ * Portions derived from BiliShelf (https://github.com/TLRKFXE/BiliShelf), MIT, Copyright (c) 2026 TLRK — full text in LICENSES/BiliShelf-MIT.txt.
  *
  * 库在网页 IndexedDB：网页算出候选 [{id,bvid}]（id 升序）传入，原生只负责
  * 网络抓取与周期调度；绑定落库由网页在 bilishelfTagsBatch 回调里完成。

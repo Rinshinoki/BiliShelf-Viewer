@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- BiliShelf Viewer, MIT. Copyright (c) 2026 TLRK (upstream BiliShelf) & 2026 Rinshinoki. Sync/tag rules derived from MIT-licensed BiliShelf; see LICENSE and THIRD_PARTY_NOTICES.md. -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -677,7 +678,7 @@
           <h2>关于</h2>
           <div class="about-field">
             <div class="about-label">BiliShelf 手机查看器（非官方 Android 客户端）</div>
-            <div id="aboutVersion">1.5.1-debug · versionCode 8</div>
+            <div id="aboutVersion">1.5.2 · versionCode 9</div>
           </div>
           <div class="about-field">
             <div class="about-label">作者</div>
@@ -2525,7 +2526,7 @@
     window.bilishelfSyncProgress = (payload) => {
       const progress = parseBridgePayload(payload);
       if (!progress) return;
-      syncStatusCache = Object.assign({}, syncStatusCache, progress);
+      syncStatusCache = { ...syncStatusCache, ...progress };
       observeSyncRiskNotice(syncStatusCache);
       renderSyncProgress();
     };
@@ -2620,6 +2621,7 @@
         } catch (_) {}
       };
       if (!state.db || !state.currentRecord || !state.data) { fail('本地数据库不可用'); return; }
+      if (!Number.isSafeInteger(payload.folderRemoteId) || payload.folderRemoteId <= 0) { fail('同步页缺少有效的收藏夹 ID'); return; }
       const record = state.currentRecord;
       const data = record.data;
       const snapshot = {
@@ -2660,10 +2662,13 @@
         for (const remoteVideo of Array.isArray(payload.videos) ? payload.videos : []) {
           if (!isRecord(remoteVideo) || typeof remoteVideo.bvid !== 'string') continue;
           const localVideo = videosByBvid.get(remoteVideo.bvid);
+          // 展开语义复制，避免远端 "__proto__" 键经 Object.assign 的 [[Set]] 替换本地对象原型
+          const remoteClean = { ...remoteVideo };
+          delete remoteClean.__proto__;
           if (localVideo) {
-            Object.assign(localVideo, remoteVideo, { id: localVideo.id, createdAt: localVideo.createdAt });
+            Object.assign(localVideo, remoteClean, { id: localVideo.id, createdAt: localVideo.createdAt });
           } else {
-            const created = Object.assign({}, remoteVideo, { id: nextArrayId(data.videos), createdAt: Date.now(), folderCount: 0 });
+            const created = Object.assign(remoteClean, { id: nextArrayId(data.videos), createdAt: Date.now(), folderCount: 0 });
             data.videos.push(created);
             videosByBvid.set(created.bvid, created);
           }
@@ -2902,7 +2907,7 @@
     // 纯构建：不修改 state.data（meta 浅拷贝后加盖导出时间），数组直接引用序列化。
     function buildExportPayload(data, now = Date.now()) {
       const exportObject = {
-        meta: Object.assign({}, data.meta, { version: 'v1', exportedAt: now, exportedAtText: formatTimeUtc8(now), source: 'bilishelf-extension-local' }),
+        meta: { ...data.meta, version: 'v1', exportedAt: now, exportedAtText: formatTimeUtc8(now), source: 'bilishelf-extension-local' },
         folders: data.folders,
         articleFolders: Array.isArray(data.articleFolders) ? data.articleFolders : [],
         videos: data.videos,

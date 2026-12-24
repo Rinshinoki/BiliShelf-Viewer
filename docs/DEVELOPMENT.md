@@ -36,15 +36,15 @@ AGP 拒绝非 ASCII 工程路径。请保留源码在仓库，复制到纯 ASCII
 $env:JAVA_HOME='C:\Program Files\Zulu\zulu-17'
 $env:Path="$env:JAVA_HOME\bin;"+$env:Path
 robocopy .\android E:\android-build\bilishelf /MIR /XD build .gradle
-& 'D:\gradle\gradle-8.7\bin\gradle.bat' -p 'E:\android-build\bilishelf' clean assembleDebug --console=plain --stacktrace
+& 'D:\gradle\gradle-8.7\bin\gradle.bat' -p 'E:\android-build\bilishelf' clean assembleRelease --console=plain --stacktrace
 ```
 
 - robocopy 退出码 0–7 都可继续，≥8 才失败；若暂存目录不存在会由 robocopy 创建。
-- 产物：`E:\android-build\bilishelf\app\build\outputs\apk\debug\app-debug.apk`。
-- 旧包如需本地回退，放 `backup/apk-archive/`（gitignore）；公开仓库只保留当前 `release/BiliShelf-Viewer-v<版本>.apk`（当前仅 v1.5.1）。
-- 发布新版本前在 `android/app/build.gradle` 递增 `versionCode`，改 `versionName`。当前 versionCode 8 / `1.5.1`（debug 后缀显示 `1.5.1-debug`）。
-- 本机构建资产应使用**同一 Debug 签名证书**（SHA-256 `033d48a707a8e3dbb9a1ab6728591f73c46f935f7c7519d40af3e9e0d71fd595`）支持覆盖升级。不要把密钥/密码入库。
-- 发布到 GitHub 应另建 release 签名（见 `docs/OPEN_SOURCE.md`）；当前 APK 是个人测试用 Debug 证书。
+- 产物：`E:\android-build\bilishelf\app\build\outputs\apk\release\app-release.apk`（日常本机调试可用 `assembleDebug`，产物在 `apk\debug\app-debug.apk`）。
+- 旧包如需本地回退，放 `backup/apk-archive/`（gitignore）；公开仓库只保留当前 `release/BiliShelf-Viewer-v<版本>.apk`（当前仅 v1.5.2）。
+- 发布新版本前在 `android/app/build.gradle` 递增 `versionCode`，改 `versionName`。当前 versionCode 9 / `1.5.2`（debug 构建显示 `1.5.2-debug`）。
+- **release 签名**：keystore 在 `android/keystore/bilishelf-release.jks`（gitignore，本地孤本，务必备份到仓库外；丢失则无法再覆盖升级）。密码在同目录 `keystore.properties`；`build.gradle` 自动读取，文件不存在时 release 不签名。debug 构建仍用本机 Debug 证书。不要把密钥/密码入库，提交时逐个文件 `git add`，禁止 `git add android/` 整目录。
+- **换证书迁移**：release 证书与旧 Debug 包不同，Debug 版不能覆盖安装 release 包；先导出 JSON → 卸载旧版 → 装新包 → 导入。release 包之间同证书可覆盖升级。
 - 早期版本有可用 `javac` 只编译 Java 的方式；Gradle 构建会实际编译全部源码，正常以 Gradle 为准。
 
 ## 4. 成品验收
@@ -53,9 +53,9 @@ robocopy .\android E:\android-build\bilishelf /MIR /XD build .gradle
 
 再核对：
 
-- `apksigner.bat verify --verbose --print-certs <apk>`：v2 签名 true，证书与旧版同一 Debug 证书；包含 `classes.dex/classes2.dex/classes3.dex`。
+- `apksigner.bat verify --verbose --print-certs <apk>`：v2 签名 true，release 包证书为 `CN=Rinshinoki, O=BiliShelf Viewer`（与旧 Debug 证书不同）；包含 `classes.dex/classes2.dex/classes3.dex`。
 - APK 内 `assets/bilishelf-viewer.html` 的 SHA-256 与 `app/bilishelf-viewer.html` 相同。
-- 当前 v1.5.1 APK：403,355 字节，SHA-256 `80c2391f2aba85fc9267044774e900599c4c54bd508ecb2a27fd8ee73488665e`；源码/内嵌 HTML `f46ccf9c549b1cec7faf4ad3e6665dac876337df90a48e214be933b847c6d248`。
+- 当前 v1.5.2 APK：319,122 字节，SHA-256 `c87be0fc99db3bd78944ca9f18849c9fa0d0aec80cea003858811d78db0ce1df`；源码/内嵌 HTML `77c371c7e223f96597ef7c7aa7ad2f1e30d59e93c6e04cf0e5f7b7f5febe8c6d`。release 证书 SHA-256 `19d8c3b08c9ca9125de765817fc518087d312c6c8e9ceee3d1fb2c93b45259a2`；release 包为单 `classes.dex`（debug 包才是三个）。
 - 完成状态：selftest + verify 退出 0、页面异常 0；新原生/范围/风控交互仍要在真机手动验证。
 
 ## 5. 真实坑位（尽量别踩）
@@ -78,5 +78,5 @@ robocopy .\android E:\android-build\bilishelf /MIR /XD build .gradle
 1. 增加根 `LICENSE`（MIT，保留上游 TLRK 版权），加 `THIRD_PARTY_NOTICES.md`（上游 MIT + ZXing Apache-2.0）；准备 `UPSTREAM.md`/README Credits。
 2. 给开源贡献者准备不含私人数据的 v1 fixture（当前两条测试依赖本地 `data/`，新克隆无法直接跑）。
 3. 将 `CHANGELOG.md` 纳入 Git（当前 `.git/info/exclude` 排除）或移除 README 链接。
-4. 在干净仓库配置 CI/测试、Release 页和 release 签名 APK。
+4. 在干净仓库配置 CI/测试与 Release 页（release 签名自 v1.5.2 起已启用，keystore 本地保存）。
 5. 详细要求与官方参考链接见 `docs/OPEN_SOURCE.md`。

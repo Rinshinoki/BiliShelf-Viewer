@@ -6,17 +6,17 @@
 
 把 BiliShelf 的 v1 收藏 JSON 导入 Android，在本地浏览、搜索、筛选收藏夹，复制 BV 号或唤起 B 站 App；也支持 B 站 App 扫码登录后**只读**同步收藏夹、本地自定义标签、导出 JSON 和官方标签批量抓取。收藏数据只保存在设备本地，不上传。
 
-**当前版本：** `1.5.1-debug` · versionCode 8 · Android 8.0+（minSdk 26，targetSdk 34）
+**当前版本：** `1.5.2` · versionCode 9 · Android 8.0+（minSdk 26，targetSdk 34）
 
 **作者：** Rinshinoki · **仓库：** https://github.com/Rinshinoki/BiliShelf-Viewer
 
 ## 下载与安装
 
-- 当前测试 APK：[release/BiliShelf-Viewer-v1.5.1.apk](release/BiliShelf-Viewer-v1.5.1.apk)
+- 当前 APK：[release/BiliShelf-Viewer-v1.5.2.apk](release/BiliShelf-Viewer-v1.5.2.apk)
 - GitHub Releases：https://github.com/Rinshinoki/BiliShelf-Viewer/releases
-- 大小：403,355 字节；SHA-256：`80c2391f2aba85fc9267044774e900599c4c54bd508ecb2a27fd8ee73488665e`
-- 无需卸载旧版，可直接覆盖安装（同包名、同 Debug 签名，保留本地库与备份）。
-- 这是个人测试用的 Debug 签名包；尚未使用独立 release keystore。若从 GitHub Releases 下载，请以对应页面的说明和 SHA-256 为准。
+- 大小：319,122 字节；SHA-256：`c87be0fc99db3bd78944ca9f18849c9fa0d0aec80cea003858811d78db0ce1df`
+- **从 v1.5.1 及更早的 Debug 签名包升级：不能直接覆盖安装**（签名证书已更换）。请先在旧版「设置 → 导出 JSON」备份收藏数据，卸载旧版，安装本 release 包，再导入 JSON 恢复。v1.5.2 及以后的 release 包之间可直接覆盖升级。
+- 这是个人项目的 release 签名包（独立 keystore，非商店发布）；keystore 仅作者本地保存、不入仓库。若从 GitHub Releases 下载，请以对应页面的说明和 SHA-256 为准。
 
 ## 功能
 
@@ -43,7 +43,7 @@
 
 - `node tests/viewer-selftest.mjs`：**276 通过 / 0 失败 / 0 页面异常**。
 - `node tests/verify.mjs`：**62 通过 / 0 失败 / 0 跳过**（未覆盖 v1.5 新功能）。
-- v1.5.1 已通过浏览器模拟、JDK 17 编译与 APK 静态验收；**v1.5.x 新增交互尚未完成真机手动验证**（清单在用户指南末尾）。
+- v1.5.2 已通过浏览器模拟、JDK 17 编译与 APK 静态验收；**v1.5.x 新增交互尚未完成真机手动验证**（清单在用户指南末尾）。
 
 ## 维护模式与赞助
 
@@ -69,7 +69,7 @@ node .\tests\viewer-selftest.mjs
 node .\tests\verify.mjs
 ```
 
-Android 工程含中文路径时 AGP 会拒绝，构建前需复制到纯 ASCII 暂存目录（如 `E:\android-build\bilishelf`），设置 `JAVA_HOME` 指向 JDK 17 后执行 `gradle clean assembleDebug`。完整步骤、验证和踩坑见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
+Android 工程含中文路径时 AGP 会拒绝，构建前需复制到纯 ASCII 暂存目录（如 `E:\android-build\bilishelf`），设置 `JAVA_HOME` 指向 JDK 17 后执行 `gradle clean assembleRelease`（release 签名需本地 `android/keystore/`，新克隆无密钥时产物未签名；日常调试可用 `assembleDebug`）。完整步骤、验证和踩坑见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
 ## 文档
 

@@ -80,8 +80,8 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         biliSync = new BiliSync(this);
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
                     openExternal(uri.toString());
                     return true;
                 }
-                return false;
+                return true;
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -774,10 +774,12 @@ public class MainActivity extends Activity {
 
     private byte[] downloadCover(String url, String[] mimeHolder) throws IOException {
         URL current = new URL(url);
-        // 手动跟随重定向，确保每一跳都是 https
+        // 手动跟随重定向，确保每一跳都是 https 且属于 hdslb.com
         for (int hop = 0; hop < 5; hop++) {
-            if (!"https".equalsIgnoreCase(current.getProtocol())) {
-                throw new IOException("封面链接必须是 https");
+            String host = current.getHost().toLowerCase(java.util.Locale.ROOT);
+            if (!"https".equalsIgnoreCase(current.getProtocol())
+                    || !host.matches("(^|\\.)hdslb\\.com$")) {
+                throw new IOException("封面链接必须是 https 且属于 hdslb.com");
             }
             HttpURLConnection connection = (HttpURLConnection) current.openConnection();
             connection.setConnectTimeout(15000);

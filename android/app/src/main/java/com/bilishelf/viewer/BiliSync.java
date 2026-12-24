@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * v1.3.0 B站扫码登录＋收藏夹只读同步。
  * 参照 BiliShelf 插件 extension/entrypoints/background.ts 的接口、字段映射与节流策略。
+ * Portions derived from BiliShelf (https://github.com/TLRKFXE/BiliShelf), MIT, Copyright (c) 2026 TLRK — full text in LICENSES/BiliShelf-MIT.txt.
  * 凭证仅保存在 Activity 私有 SharedPreferences，绝不上传。
  * 所有网页回调经 MainActivity.evalJs 在 UI 线程 evaluateJavascript，参数用 JSONObject.quote 转义。
  * bilishelfSyncProgress / bilishelfSyncDone 收到的是 JSON 字符串（网页侧 JSON.parse）。
@@ -1266,44 +1267,62 @@ final class BiliSync {
     }
 
     HttpResult httpGet(String url, String cookie) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(TIMEOUT_MS);
-        connection.setReadTimeout(TIMEOUT_MS);
-        connection.setRequestMethod("GET");
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("Accept", "application/json, text/plain, */*");
-        connection.setRequestProperty("Referer", BILI_ORIGIN + "/");
-        connection.setRequestProperty("Origin", BILI_ORIGIN);
-        connection.setRequestProperty("User-Agent", USER_AGENT);
-        if (cookie != null && !cookie.isEmpty()) {
-            connection.setRequestProperty("Cookie", cookie);
-        }
-        try {
-            int status = connection.getResponseCode();
-            InputStream input = status >= 400
-                    ? connection.getErrorStream() : connection.getInputStream();
-            String body = "";
-            if (input != null) {
-                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                byte[] chunk = new byte[8192];
-                int total = 0;
-                int read;
-                while ((read = input.read(chunk)) != -1) {
-                    total += read;
-                    if (total > MAX_BODY_BYTES) throw new IOException("B站接口响应过大");
-                    buffer.write(chunk, 0, read);
-                }
-                input.close();
-                body = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
+        URL current = new URL(url);
+        // 手动跟随重定向，确保每一跳都是 https 且属于 B站域名
+        for (int hop = 0; hop < 5; hop++) {
+            String host = current.getHost().toLowerCase(Locale.ROOT);
+            if (!"https".equalsIgnoreCase(current.getProtocol())
+                    || !host.matches("(^|\\.)bilibili\\.com$")) {
+                throw new IOException("B站接口链接必须是 https 且属于 bilibili.com");
             }
-            HttpResult result = new HttpResult();
-            result.status = status;
-            result.body = body;
-            result.headers = connection.getHeaderFields();
-            return result;
-        } finally {
-            connection.disconnect();
+            HttpURLConnection connection = (HttpURLConnection) current.openConnection();
+            connection.setConnectTimeout(TIMEOUT_MS);
+            connection.setReadTimeout(TIMEOUT_MS);
+            connection.setRequestMethod("GET");
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("Accept", "application/json, text/plain, */*");
+            connection.setRequestProperty("Referer", BILI_ORIGIN + "/");
+            connection.setRequestProperty("Origin", BILI_ORIGIN);
+            connection.setRequestProperty("User-Agent", USER_AGENT);
+            if (cookie != null && !cookie.isEmpty()) {
+                connection.setRequestProperty("Cookie", cookie);
+            }
+            try {
+                int status = connection.getResponseCode();
+                if (status == HttpURLConnection.HTTP_MOVED_PERM
+                        || status == HttpURLConnection.HTTP_MOVED_TEMP
+                        || status == 303 || status == 307 || status == 308) {
+                    String location = connection.getHeaderField("Location");
+                    if (location == null) throw new IOException("B站接口重定向缺少目标地址");
+                    current = new URL(current, location);
+                    continue;
+                }
+                InputStream input = status >= 400
+                        ? connection.getErrorStream() : connection.getInputStream();
+                String body = "";
+                if (input != null) {
+                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                    byte[] chunk = new byte[8192];
+                    int total = 0;
+                    int read;
+                    while ((read = input.read(chunk)) != -1) {
+                        total += read;
+                        if (total > MAX_BODY_BYTES) throw new IOException("B站接口响应过大");
+                        buffer.write(chunk, 0, read);
+                    }
+                    input.close();
+                    body = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
+                }
+                HttpResult result = new HttpResult();
+                result.status = status;
+                result.body = body;
+                result.headers = connection.getHeaderFields();
+                return result;
+            } finally {
+                connection.disconnect();
+            }
         }
+        throw new IOException("B站接口重定向次数过多");
     }
 
     private JSONObject parseJsonBody(HttpResult result) throws IOException {

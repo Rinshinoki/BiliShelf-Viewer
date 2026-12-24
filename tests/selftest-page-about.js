@@ -1,4 +1,4 @@
-// v1.5.1 关于信息自测（由 viewer-selftest.mjs 注入）：作者、仓库链接、长按可选、显式复制。
+// v1.5.2 关于信息自测（由 viewer-selftest.mjs 注入）：作者、仓库链接、长按可选、显式复制。
 async function runAboutTest() {
   const $ = (s) => document.querySelector(s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -13,7 +13,7 @@ async function runAboutTest() {
   const about = $('#aboutCard');
   check('关于：设置页显示作者、版本、仓库和上游地址',
     Boolean(about) && $('#aboutAuthor').textContent.trim() === 'Rinshinoki' &&
-    $('#aboutVersion').textContent.includes('1.5.1-debug') && $('#aboutVersion').textContent.includes('versionCode 8') &&
+    $('#aboutVersion').textContent.includes('1.5.2') && $('#aboutVersion').textContent.includes('versionCode 9') &&
     $('#aboutRepoUrl').textContent.trim() === repo && $('#aboutUpstreamUrl').textContent.trim() === upstream);
   const urlNode = $('#aboutRepoUrl');
   const style = getComputedStyle(urlNode);

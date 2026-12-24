@@ -16,6 +16,7 @@ This project is an unofficial Android companion for BiliShelf, built on the idea
 - Maven coordinate: `com.google.zxing:core:3.5.3` (used only to generate QR code images for login)
 - License: Apache License 2.0 — full text in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)
 - The dependency is fetched by Gradle at build time and is packaged into the APK; no source copy is maintained here.
+- The core-3.5.3 jar ships no NOTICE file (verified from its META-INF); the attribution here satisfies Apache-2.0 section 4.
 
 ## Notes
 
