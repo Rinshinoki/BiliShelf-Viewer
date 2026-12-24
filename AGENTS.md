@@ -7,7 +7,7 @@
 - 项目：BiliShelf 手机查看器，非官方 Android WebView 客户端（配套上游 BiliShelf）。
 - 版本：`1.5.2`，versionCode 9，minSdk 26，targetSdk 34，包名 `com.bilishelf.viewer`。**release 签名**（`CN=Rinshinoki, O=BiliShelf Viewer`，证书 SHA-256 `19d8c3b08c9ca9125de765817fc518087d312c6c8e9ceee3d1fb2c93b45259a2`），不再 debuggable。
 - 最新 APK：`release/BiliShelf-Viewer-v1.5.2.apk`，319,122 字节，SHA-256 `c87be0fc99db3bd78944ca9f18849c9fa0d0aec80cea003858811d78db0ce1df`。源码/内嵌 HTML `77c371c7e223f96597ef7c7aa7ad2f1e30d59e93c6e04cf0e5f7b7f5febe8c6d`。
-- Git：公开仓库 `https://github.com/Rinshinoki/BiliShelf-Viewer`；main=`9278987`（v1.5.2），tag `v1.5.1`/`v1.5.2`，Release v1.5.2 为 Prerelease（附 APK）。历史仅两个干净提交，不含 v1.5.0/1.4 等旧提交。
+- Git：公开仓库 `https://github.com/Rinshinoki/BiliShelf-Viewer`；v1.5.2 提交 `9278987`（其后文档同步 `5da2917`），tag `v1.5.1`/`v1.5.2`，Release v1.5.2 为 Prerelease（附 APK）。历史干净，不含 v1.5.0/1.4 等旧提交。
 - 回归基线：`viewer-selftest` 276/0/0，`verify` 62/0/0；JDK 17 + Gradle clean assembleRelease 通过。
 - 真机：v1.4.0 及以前按用户反馈通过；**v1.5.x 新增交互尚未真机确认**。项目已功能冻结：**只修问题、不再开发新功能**。
 - 安全审查（2026-12-24）：无高危；已修 release 签名、API/封面重定向每跳 https+域名白名单、WebView 禁 file/content、`__proto__` 展开防护、folderRemoteId 校验。MIT 合规审计：双方均合规，已补随文件版权头。
