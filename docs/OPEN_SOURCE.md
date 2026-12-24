@@ -41,7 +41,7 @@
 - Description：`非官方 BiliShelf Android 客户端：本地浏览、只读同步、标签与导出；功能冻结，仅做问题修复`。
 - Topics：`bilibili`、`android`、`webview`、`bilishelf`、`offline-first`、`privacy`。
 - 已推送 `main` 与 tag `v1.5.1`，并创建 Release（Prerelease）：<https://github.com/Rinshinoki/BiliShelf-Viewer/releases/tag/v1.5.1>；附件 `BiliShelf-Viewer-v1.5.1.apk`，SHA-256 `80c2391f2aba85fc9267044774e900599c4c54bd508ecb2a27fd8ee73488665e`。
-- v1.5.2（release 签名，安全加固+合规整改）已在本地构建验收：`BiliShelf-Viewer-v1.5.2.apk`，SHA-256 `c87be0fc99db3bd78944ca9f18849c9fa0d0aec80cea003858811d78db0ce1df`；提交/推送/新 tag 与 Release 待用户确认后执行。
+- v1.5.2（release 签名，安全加固+合规整改）已发布：main=`9278987`、tag `v1.5.2`、Release（Prerelease）<https://github.com/Rinshinoki/BiliShelf-Viewer/releases/tag/v1.5.2>；附件 `BiliShelf-Viewer-v1.5.2.apk`，SHA-256 `c87be0fc99db3bd78944ca9f18849c9fa0d0aec80cea003858811d78db0ce1df`。
 - 可再补：2–3 张用合成/脱敏数据截的当前版本截图、公开 v1 测试 fixture、CI（selftest/verify/javac）、issue/PR 模板、英文摘要。
 
 ## 5. 给用户的说明
